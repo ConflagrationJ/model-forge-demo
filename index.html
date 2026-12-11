@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>模型铸造局｜从硬件到产品</title>
+<style>
+:root{--bg:#eef2f4;--ink:#18212b;--muted:#6a7783;--line:#d8e0e5;--panel:#fff;--dark:#17212b;--teal:#00a896;--blue:#3b82f6;--orange:#f59e0b;--red:#d9485f;--green:#2f9e44;--shadow:0 10px 30px rgba(24,33,43,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.45}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid rgba(0,168,150,.35);outline-offset:2px}
+.app{max-width:1440px;margin:0 auto;padding:18px}.topbar{display:flex;justify-content:space-between;gap:16px;align-items:center;background:var(--dark);color:#fff;padding:14px 18px;border-radius:8px;box-shadow:var(--shadow)}.brand{display:flex;gap:12px;align-items:center}.brand-mark{width:36px;height:36px;display:grid;place-items:center;background:var(--teal);color:#062f2b;font-weight:900;border-radius:7px}.brand h1{font-size:18px;margin:0}.brand p{font-size:12px;color:#b9c5cc;margin:2px 0 0}.top-actions{display:flex;gap:8px;align-items:center}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 13px;border-radius:6px;font-weight:700}.btn.primary{background:var(--teal);border-color:var(--teal);color:#062f2b}.btn.ghost{background:transparent;border-color:#46535e;color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}
+.resource-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}.resource{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:10px 12px}.resource-head{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700}.resource strong{display:block;font-size:18px;margin-top:5px}.bar{height:6px;background:#e8edf0;margin-top:8px;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);border-radius:8px}.bar.orange i{background:var(--orange)}.bar.blue i{background:var(--blue)}.bar.red i{background:var(--red)}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:14px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}.side{padding:16px;position:sticky;top:14px}.side h2,.impact h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px}.stage-list{display:grid;gap:8px}.stage-btn{display:flex;gap:10px;align-items:center;text-align:left;background:#f8fafb;border:1px solid var(--line);padding:11px;border-radius:6px;color:var(--ink)}.stage-btn .num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1px solid #bdc8cf;font-size:12px;font-weight:800;color:var(--muted)}.stage-btn.active{border-color:var(--teal);background:#e9fbf8}.stage-btn.active .num{background:var(--teal);border-color:var(--teal);color:#063d38}.stage-btn.done{background:#f2fbf2}.stage-btn small{display:block;color:var(--muted);font-size:11px}.side-note{margin-top:16px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:12px}.main{padding:18px}.eyebrow{font-size:12px;color:var(--teal);font-weight:900;letter-spacing:.1em;text-transform:uppercase}.main h2{font-size:28px;line-height:1.15;margin:5px 0 8px}.brief{color:var(--muted);margin:0 0 18px;max-width:760px}.decision-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:10px}.decision-head h3{margin:0;font-size:15px}.hint{font-size:12px;color:var(--muted)}.axes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.axis{border:1px solid var(--line);border-radius:7px;padding:12px}.axis h4{margin:0 0 3px;font-size:14px}.axis p{margin:0 0 9px;color:var(--muted);font-size:12px}.choices{display:flex;flex-wrap:wrap;gap:7px}.choice{border:1px solid #cbd6dc;background:#fff;color:var(--ink);padding:8px 9px;border-radius:6px;text-align:left;min-width:0;flex:1}.choice strong{display:block;font-size:13px}.choice span{display:block;color:var(--muted);font-size:11px;margin-top:2px}.choice.selected{border-color:var(--teal);background:#edfffb;box-shadow:inset 0 0 0 1px var(--teal)}.choice.warn{border-color:#f2c66d}.choice.locked{opacity:.48;cursor:not-allowed}.addon{margin-top:14px;padding:12px;background:#f7f9fa;border:1px dashed #cbd6dc;border-radius:7px}.addon label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.addon input{margin-top:4px;accent-color:var(--teal)}.addon strong{font-size:13px}.addon small{display:block;color:var(--muted);font-size:11px}.commit-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.cost-note{font-size:12px;color:var(--muted)}
+.impact{padding:16px;position:sticky;top:14px}.impact-card{padding:12px;background:#f8fafb;border:1px solid var(--line);border-radius:7px;margin-bottom:10px}.impact-card h3{font-size:13px;margin:0 0 9px}.metric{display:grid;grid-template-columns:70px 1fr 42px;gap:8px;align-items:center;font-size:12px;margin:8px 0}.metric em{font-style:normal;text-align:right;font-weight:800}.meter{height:8px;background:#e8edf0;border-radius:8px;overflow:hidden}.meter i{height:100%;display:block;border-radius:8px;background:var(--blue)}.metric.cost i{background:var(--orange)}.metric.safe i{background:var(--red)}.metric.rel i{background:var(--green)}.impact-list{margin:0;padding-left:18px;color:var(--muted);font-size:12px}.impact-list li{margin:7px 0}.tag{display:inline-block;border-radius:4px;padding:3px 6px;font-size:11px;font-weight:800;background:#e9f0ff;color:#315fa8}.tag.orange{background:#fff4d8;color:#9b6800}.tag.red{background:#ffe9ed;color:#a82d43}.tag.green{background:#e7f7ea;color:#247332}
+.timeline{margin-top:14px;padding:14px}.timeline h2{font-size:13px;color:var(--muted);margin:0 0 12px}.timeline-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.timeline-item{border-top:3px solid #dce5e9;padding-top:8px;font-size:12px;color:var(--muted)}.timeline-item.active{border-color:var(--teal);color:var(--ink)}.timeline-item.done{border-color:var(--green)}.timeline-item strong{display:block}.timeline-item small{display:block;margin-top:4px}.modal{position:fixed;inset:0;background:rgba(18,29,38,.55);display:none;place-items:center;padding:18px;z-index:5}.modal.show{display:grid}.modal-card{width:min(720px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:8px;padding:22px;box-shadow:0 24px 80px rgba(0,0,0,.25)}.modal-card h2{margin-top:0}.score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.score{border:1px solid var(--line);padding:12px;border-radius:7px}.score strong{font-size:21px;display:block}.score span{font-size:12px;color:var(--muted)}.review{border-left:3px solid var(--teal);padding-left:12px;color:var(--muted);font-size:13px}.log{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+@media(max-width:1050px){.layout{grid-template-columns:190px minmax(0,1fr)}.impact{grid-column:1/-1;position:static}.impact-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.impact-card{margin:0}.resource-strip{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.app{padding:10px}.topbar{align-items:flex-start;flex-direction:column}.top-actions{width:100%;justify-content:space-between}.resource-strip{display:flex;overflow:auto}.resource{min-width:130px}.layout{display:block}.side,.impact{position:static;margin-bottom:10px}.side{padding:12px}.stage-list{display:flex;overflow:auto}.stage-btn{min-width:160px}.main{padding:14px}.main h2{font-size:24px}.axes{grid-template-columns:1fr}.timeline-row{display:flex;overflow:auto}.timeline-item{min-width:150px}.commit-row{align-items:stretch;flex-direction:column}.commit-row .btn{width:100%}.score-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style>
+:root{--bg:#eef1e9;--ink:#15221d;--muted:#4e6258;--line:#d3ded4;--dark:#172920;--teal:#a8e27e;--blue:#508270;--shadow:0 6px 18px #192e2410}
+.app{max-width:1450px;padding:22px clamp(14px,4vw,52px)}.topbar{border-radius:12px}.brand-mark{background:#caeea9}.top-actions #turnLabel{font:700 12px ui-monospace,monospace;color:#c4d2c7;white-space:nowrap}.resource-strip{margin:12px 0}.resource{border-radius:10px}.resource strong{font-variant-numeric:tabular-nums}.resource-head b{font-size:10px}.bar i{background:#568b71}.bar.orange i{background:#ce8836}.mission-band{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:end;justify-content:space-between;gap:16px;padding:23px 28px;margin:12px 0 14px;background:#d9eccf;border:1px solid #bcd8b0;border-radius:12px}.mission-band:before{content:"";position:absolute;z-index:-1;inset:0 0 0 38%;background:repeating-linear-gradient(90deg,transparent 0 27px,#38634123 27px 28px),repeating-linear-gradient(0deg,transparent 0 27px,#38634123 27px 28px);mask-image:linear-gradient(90deg,transparent,#000)}.mission-band p{font-size:clamp(30px,4.1vw,58px);font-weight:900;line-height:1.04;letter-spacing:-.045em;margin:7px 0 0}.mission-band p br{display:none}.eyebrow{color:#316846;font-family:ui-monospace,monospace}.mission{flex:none;width:min(100%,245px);background:#f9fff1;border:1px solid #b4cdaa;padding:12px 14px;border-radius:8px;box-shadow:0 4px 0 #b4cdaa}.mission label,.mission>span{display:block;color:#4e6258;font-size:12px;font-weight:800}.mission select{margin:5px 0 3px;padding:5px;width:100%;color:var(--ink);background:white;border:1px solid var(--line);border-radius:4px;font:inherit;font-weight:800;min-height:36px}.mission small{display:block;color:var(--muted);margin-top:3px}.panel{border-radius:11px}.stage-btn.active{background:#edf7e7;border-color:#75a96a}.stage-btn:disabled{cursor:default;opacity:.62}.stage-btn.active .num{background:#c6edac}.btn.primary{background:#b6e890;border-color:#82ab70}.main h2:focus{outline:none}.decision-head{align-items:center}.axes{grid-template-columns:1fr;gap:12px}.axis{margin:0;min-width:0;padding:8px 10px 10px;background:#fbfdf9}.axis legend{padding:0 6px;font-size:13px;font-weight:850;color:#31533e}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:7px}.choice{position:relative;display:flex;gap:6px;padding:9px;cursor:pointer;min-height:75px}.choice input{margin:3px 1px 0 0;accent-color:#34724d;width:14px;height:14px;flex:none}.choice:has(input:checked){border-color:#548b58;background:#edf8e8;box-shadow:inset 0 0 0 1px #548b58}.choice:has(input:disabled){cursor:default}.choice:focus-within{outline:2px solid #498265;outline-offset:1px}.choice .option{margin:0}.choice .option span{line-height:1.35;color:#4e6258}.price{display:inline-block;color:#42644f;font-size:10px;margin-top:4px}.addon{margin-top:12px}.addon strong .price{margin-left:5px}.warning{color:#a02e31}.metric{grid-template-columns:70px minmax(20px,1fr) 33px 12px;gap:5px}.metric .delta{font-weight:900;color:#33584a}.meter i{background:#569579}.meter{background:#e8eee9}.impact-card{background:#fafcf8}.impact-list{color:#465b4f}.foot{max-width:1350px;margin:3px auto 20px;text-align:center;font-size:11px;color:var(--muted);letter-spacing:.09em}.modal{border:0;padding:0;border-radius:12px;width:min(720px,calc(100% - 28px));max-height:90dvh;position:fixed;inset:0;overflow:auto;box-shadow:0 24px 80px #0005}.modal[open]{display:block}.modal::backdrop{background:#142219a8}.modal-card{width:100%;max-height:none;overflow:visible;box-shadow:none}.score:nth-child(1){grid-column:1/-1;background:#eaf5e4}.score strong{font-size:17px;margin-top:2px}.review h3{color:var(--ink)}.review li,.log li{margin:6px 0}.review ul,.log ol{padding-left:20px}
+@media(max-width:1050px){.mission-band p br{display:initial}}
+@media(max-width:700px){.topbar{flex-direction:row;align-items:center;flex-wrap:wrap}.top-actions{justify-content:flex-start;flex-wrap:wrap;width:auto}.top-actions .btn,.commit-row .btn{min-height:44px}.top-actions #turnLabel{margin-right:auto}.mission-band{padding:16px;flex-wrap:wrap;align-items:center}.mission{width:100%}.impact{margin:10px 0 0}.impact-grid{grid-template-columns:1fr}.main h2{scroll-margin-top:12px}.choices{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.score-grid{gap:7px}.score{padding:9px}}
+.setup{display:flex;align-items:stretch;flex-wrap:wrap;gap:10px;justify-content:flex-end;flex:0 1 560px}.setup .mission{width:auto;flex:1 1 190px;min-width:0;max-width:100%}.mission-band{align-items:center}.mission-band p{max-width:11em}.budget-note{margin-top:8px;border-top:1px solid #d4e4cb;padding-top:7px;color:#344c3d;font-size:12px}.mission-band .budget-note p{margin:7px 0;font-size:12px;font-weight:400;line-height:1.45;letter-spacing:normal;max-width:none}.budget-note summary,.lesson summary{cursor:pointer;font-weight:750}.budget-note a,.model-refs a{color:#256241;text-underline-offset:3px}.lesson{margin-top:18px;border:1px solid #c7ddc5;border-radius:8px;background:#f3f9ee}.lesson>summary{padding:12px 14px;color:#315740}.terms{padding:0 12px 12px}.term{border-top:1px solid #d8e4d3}.term summary{padding:10px 4px;font-size:13px}.term[open] summary{color:#306242}.term>div{padding:0 4px 8px;font-size:13px;color:var(--muted)}.term p{margin:0 0 7px}.model-refs{padding:13px;background:#f1f8ec;border:1px solid #d0e2c7;border-radius:8px;margin-bottom:17px}.model-refs h3{margin:0 0 10px;font-size:16px}.ref-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ref-grid article{min-width:0;padding:10px;border:1px solid #d4e2d0;border-radius:6px;background:#fff}.ref-grid article span{color:#426b51;font-size:11px;font-weight:800}.ref-grid h4{margin:3px 0;font-size:15px;overflow-wrap:anywhere}.ref-grid p,.ref-grid a,.ref-note{font-size:12px}.ref-grid p{margin:5px 0 7px}.ref-note{margin:9px 0 0;color:var(--muted)}
+@media(max-width:700px){.setup{flex:1 1 100%}.ref-grid{grid-template-columns:1fr}}
+</style>
+<style>
+#primerBoard{border-bottom:1px solid var(--line);padding:12px 3px}#primerBoard>summary,#stageGuide summary{cursor:pointer;font-weight:700;color:#315740}.primer-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:12px 0;font-size:14px}.primer-grid select{font:inherit;max-width:100%}.primer-grid p{margin:7px 0}.primer-grid small{color:var(--muted)}.primer-grid table{border-collapse:collapse;width:100%;background:white}.primer-grid th,.primer-grid td{text-align:left;padding:4px 9px;border-bottom:1px solid var(--line)}.primer-grid caption{text-align:left;font-size:12px;margin-bottom:4px}#stageGuide{border-left:3px solid #6f995c;padding:5px 12px;margin:10px 0 18px;background:#f6faf2}#stageGuide small{color:#42644f}#stageGuide h3{font-size:16px;margin:5px 0}#stageGuide p,#stageGuide details{font-size:14px;line-height:1.6;margin:7px 0}@media(max-width:700px){.primer-grid{grid-template-columns:1fr}.primer-grid th,.primer-grid td{padding:4px;font-size:12px}}
+#commission{display:grid;grid-template-columns:minmax(220px,1fr) 1.4fr;gap:18px;padding:15px 18px;background:#e9eff8;border-left:4px solid #5577a1;margin:12px 0}#commission h2{font-size:19px;margin:4px 0 8px}#commission p{font-size:13px;margin:5px 0}#commission select,#benchTier{max-width:100%;font:inherit}#commission small{color:#486079}@media(max-width:700px){#commission{grid-template-columns:1fr;gap:9px}}
+#marketSetup,#release,#ledger{padding:16px 0;border-bottom:1px solid var(--line)}#marketSetup h2,#release h2{margin:5px 0}#marketSetup p,#release p,#ledger p{font-size:14px}#ledger small{display:block;color:var(--muted)}.mk-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.mk-controls label{font-weight:bold;font-size:12px}.mk-controls input,.mk-controls select{display:block;width:100%;padding:7px;margin-top:3px;border:1px solid #a3b6a8;border-radius:5px;background:white;font:inherit}#weekReport{padding:8px 0}#replayWeek{margin-top:8px}
+</style>
+<style>
+#actBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0;border-bottom:1px solid var(--line);padding-bottom:9px}#actTabs{display:flex;flex-wrap:wrap;gap:4px}#actTabs button{border:0;background:transparent;padding:8px;color:#486452}#actTabs button[aria-current]{background:#183f34;color:white;border-radius:4px}#actTabs button:disabled{color:#74837b}#actBench{display:grid;grid-template-columns:minmax(0,1fr) 240px;align-items:start;gap:20px}.layout{display:block}.side,.impact,.timeline,#resources,#stageGuide,#lesson{display:none!important}#actBench [hidden],#marketSetup[hidden]{display:none!important}#opening{padding:14px 0}#opening>small,#readerRail>small{color:#496a57;font-weight:bold}#opening h2{margin:6px 0 12px}#opening .mission-band>div:first-child{display:none}#opening .mission-band{padding:10px;background:#e7f0e9}#opening .setup{flex:1}.main{box-shadow:none}#readerRail{border-top:4px solid #587ca2;padding:14px;background:#eaf0f6;position:sticky;top:12px}#readerRail h3{font-size:17px;margin:8px 0}#readerRail p{font-size:13px}#startAct{margin:14px 0}#reader,#projectSummary{background:white;color:var(--ink);padding:20px;border:1px solid #bbc9c2;max-height:90dvh;width:min(640px,95vw);overflow:auto}#reader{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(510px,96vw)}#reader::backdrop,#projectSummary::backdrop{background:#17271f70}.act-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.act-head h2{font-size:21px}#readerContent p{line-height:1.75}#overviewTimeline{display:grid;gap:6px}#marketSetup h2{font-size:20px}#readerContent .term>div{font-size:14px}@media(max-width:760px){#actBench{grid-template-columns:minmax(0,1fr)}#readerRail{position:static;grid-row:1;display:flex;align-items:center;justify-content:space-between;padding:7px 10px}#readerRail>small,#readerHint{display:none}#readerRail h3{font-size:14px}#actBar{align-items:start}#openSummary{flex:none}#readerRail button{flex:none}}
+#app[hidden],#reportPage[hidden],#reportPage [hidden]{display:none!important}#reportPage{width:min(1020px,100%);margin:0 auto;padding:24px 18px}#reportPage header{background:#183b31;color:white;padding:20px;display:grid;grid-template-columns:1fr auto;align-items:center}#reportPage header small{grid-column:1/-1;color:#cee4d6}#reportPage h1{margin:5px 0;font-size:28px}#reportNav{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px}#reportNav button{background:none;border:0;border-bottom:3px solid transparent;padding:13px 8px}#reportNav button[aria-current=page]{color:#20543b;border-color:#488659;font-weight:800}#reportPage .sheet{padding:0 4px}#reportPage p{line-height:1.7}#reportPage #weekReport>h3:first-child{background:#e3f1de;padding:15px;margin:0}
+</style>
+
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar"><div class="brand"><div class="brand-mark">MF</div><div><h1>模型铸造局</h1><p>从硬件到产品的工程决策模拟</p></div></div><div class="top-actions"><span id="turnLabel">回合 1 / 5</span><button class="btn ghost" id="resetBtn">重开本局</button><button class="btn ghost" id="compareBtn" disabled>对比上一局</button><button class="btn primary" id="reviewBtn" disabled>查看终局复盘</button></div></header><section id="marketSetup"></section>
+  <details id="primerBoard" open><summary>开局参考榜 · 三款轻量指令模型</summary><div class="primer-grid"><div><label for="exam">这次考什么？ </label><select id="exam"><option>按要求回答</option><option>跨学科知识与推理</option></select><p id="examBrief"></p><small>历史样本，不是实时总榜。来源：<a href="https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct#evaluation" target="_blank" rel="noopener noreferrer">SmolLM2 官方模型卡 · Instruction Model</a>。分数只在同一列比较，不是游戏分数。</small></div><table><caption id="examCaption"></caption><thead><tr><th>名次</th><th>模型</th><th>得分</th></tr></thead><tbody id="examRows"></tbody></table></div></details>
+  <section id="commission" aria-label="研发委托"></section><section class="resource-strip" id="resources"></section>
+  <section class="mission-band"><div><div class="eyebrow">模型工厂 / 01—05</div><p>把一个模型，<br>做成一个产品。</p></div><div class="setup"><div id="mission" class="mission"></div><div class="mission" id="budgetSetup"></div></div></section><div class="layout">
+    <aside class="panel side"><h2>研发阶段</h2><div class="stage-list" id="stageList"></div><div class="side-note"><strong>教学模式</strong><br>数字是游戏化资源，不是现实训练结果预测。真正的工程需要基准、成本模型和线上监控共同验证。</div></aside>
+    <main class="panel main"><div class="eyebrow" id="stageEyebrow"></div><h2 id="stageTitle" tabindex="-1"></h2><p class="brief" id="stageBrief"></p><div class="decision-head"><h3>工程选项盘</h3><span class="hint">每轴选一项，可组合不同轴</span></div><div class="axes" id="axes"></div><div class="addon" id="addon"></div><section class="event-panel" id="eventPanel" aria-live="polite"></section><div id="ledger"></div><div class="commit-row"><div class="cost-note" id="costNote" aria-live="polite"></div><button class="btn primary" id="commitBtn">确认本回合</button></div><details class="lesson" id="lesson"><summary id="lessonTitle"></summary><div class="terms" id="terms"></div></details></main>
+    <aside class="panel impact"><h2>连锁影响</h2><div class="impact-grid"><div class="impact-card"><h3>结算预览 · 教学档位</h3><div id="metrics"></div></div><div class="impact-card"><h3>当前技术债</h3><ul class="impact-list" id="debtList"></ul></div><div class="impact-card"><h3>为什么重要</h3><ul class="impact-list" id="impactList"></ul></div></div></aside>
+  </div>
+  <section class="panel timeline"><h2>决策链</h2><div class="timeline-row" id="timeline"></div></section>
+</div>
+<main id="reportPage" hidden><header><small>MODEL FORGE / 结算</small><h1 id="reviewTitle" tabindex="-1">上线成绩单</h1><button class="btn" id="closeModal">返回控制台</button></header><nav id="reportNav" aria-label="结算分页"></nav><section class="sheet" id="outcome"></section><section class="sheet" id="release"></section><section class="sheet"><div class="score-grid" id="scores"></div><section class="model-refs" id="modelRefs"></section><div class="review" id="reviewText"></div><div class="log" id="decisionLog"></div></section><section class="sheet" id="comparePanel"></section></main>
+<script>
+const source = {
+ smol:'https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B',
+ olmo:'https://arxiv.org/abs/2501.00656',
+ llama:'https://arxiv.org/abs/2407.21783',
+ qwen:'https://qwenlm.github.io/blog/qwen3/',
+ deepseek:'https://arxiv.org/abs/2412.19437'
+};
+const budgets = [
+ {points:52, name:'精打细算', team:'小型研发团队 · 聚焦单一场景', org:'Hugging Face · SmolLM2', anchor:'参考它做紧凑模型的项目定位，而不是团队规模或实际支出。技术报告披露，SmolLM2-1.7B 训练共使用约 11 万亿 token：部署轻量，训练未必轻量。', url:'https://arxiv.org/abs/2502.02737'},
+ {points:72, name:'标准研发', team:'专门的模型研发团队 · 训练与评测并重', org:'Allen Institute for AI · OLMo 2', anchor:'参考公开研究团队的研发方式：不仅训练模型，还维护数据、训练日志、检查点和后训练流程。Ai2 是研究机构，不是公司。', url:source.olmo},
+ {points:96, name:'大厂旗舰', team:'大型科技公司旗舰项目 · 多线并行', org:'Meta · Llama 3.1 405B', anchor:'Meta 披露训练曾使用多达约 1.6 万张 H100。这个案例用来理解大型项目为何要同时解决通信、故障恢复和评测，不表示本局能训练出 405B 模型。', url:source.llama}
+];
+// Real-world references match design decisions, not scores, pricing or parameter count.
+function modelReferences(f){
+ const core = f.moe
+ ? ['Qwen3-30B-A3B','专家路由', '你选择了 MoE：这个公开模型约有 300 亿总参数、每 token 激活约 30 亿参数。总参数与激活参数是两回事，较少激活也不代表其余权重无需驻留。',source.qwen]
+ : f.long
+ ? ['Qwen3-8B','稠密底座','你给稠密路线更多训练投入。Qwen3-8B 是可对照的稠密模型例子；不能把游戏中的长跑换算成 80 亿参数或相同训练量。',source.qwen]
+ : ['SmolLM2-1.7B','轻量稠密路线','你选择稠密结构和短跑，更像优先做紧凑底座的路线。SmolLM2 的小参数体量是部署定位，不代表它实际只做了短跑。',source.smol];
+ const post = f.rl
+ ? (f.moe ? ['DeepSeek-V3','MoE + SFT + 强化学习','本局也组合了专家结构、示范微调和奖励优化。复用的是路线概念，不是同样的数据、奖励设计或效果。',source.deepseek]
+ : ['OLMo 2-Instruct','SFT 后的奖励优化','它的公开配方包含后训练与可验证奖励强化学习；本局的奖励阶段只模拟部分取舍。',source.olmo])
+ : f.pref ? ['SmolLM2-Instruct','监督微调与直接偏好优化','SmolLM2 的公开技术报告介绍了 SFT 后的 DPO；这与本局的行为优化路线可对照，不代表同等指令遵循能力。','https://arxiv.org/abs/2502.02737']
+ : ['SmolLM2-Instruct','示范微调','其模型卡说明使用 SFT 训练指令版本，适合对照“用好答案做示范”的这一步；对照不意味着完整配方相同。',source.smol];
+ return [core,post];
+}
+const lessons=[
+ [
+ ['GPU、显存与主机内存','GPU 做并行矩阵运算。显存装权重、激活和训练状态；主机内存主要供数据读取和处理。','游戏里，两者分开计：主机内存能帮助跨分片去重，却不能直接解决 GPU 显存不足。'],
+ ['吞吐、并行与互联','吞吐是单位时间处理的工作量。数据并行要同步梯度，专家并行还可能在卡间交换 token。','所以加卡不等于线性提速：本局多卡搭普通互联会折损算力，MoE 还可能遇到通信瓶颈。'],
+ ['检查点','把某一时刻的模型与训练状态写入存储，用来恢复训练或分析中间版本。','省掉检查点可以省预算，但长跑故障后的重算代价更高。'],
+ ['弹性算力与 GPU 小时','GPU 小时是 GPU 数量乘占用时长；它不是吞吐、账单或公司总投入。租用资源可以解峰值压力，但不会自动改善既有集群的互联。','游戏的“算力档”是抽象容量，不能换算 GPU 小时、型号或实际报价。']
+ ],[
+ ['Token、数据规模与覆盖','Token 是分词器拆出来的单位，可能是字、词的一部分或符号。规模说的是多少，覆盖说的是包含哪些语言、主题和任务。','本局开放语料可能更广，精选或领域语料则在质量或特定任务上占优。'],
+ ['许可与隐私','网页能访问不等于有权用于训练；数据许可和个人信息的可用性也不是同一回事。','这两项是所有来源的底线，而不是靠选择“精选”才能买到的加分项。'],
+ ['清洗、近重复去重与长尾','清洗去掉明显坏样本；近重复去重减少改几个字就反复出现的内容。长尾是很少出现但可能有价值的样本。','过滤太轻会留下噪声；太激进也可能删掉少见语言或罕见场景。'],
+ ['训练污染、独立评测与版本追踪','训练阶段见过测试题、答案或近似例子，会让评测高估泛化能力。记录语料版本、来源和规则，才能复查。','本局用隔离语料配合任务回归；留出的训练难例和评测难例不是同一组。']
+ ],[
+ ['预训练与下一 token 预测','给出一段前文，让模型预测下一个 token，再根据预测误差更新参数。很多这样的任务可以形成可迁移的语言能力。','模型不是数据库；训练里出现过的事实也可能记错或过时。'],
+ ['稠密 vs. MoE（混合专家）','在典型稠密模型里，同一层对每个 token 用同一套网络；MoE 则在部分层把 token 路由给少数专家。','MoE 可扩大总容量，但要平衡专家负载，跨设备还可能增加通信；它不是“同等能力必然更便宜”。'],
+ ['全局因果 vs. 局部 / 稀疏注意力','因果表示不能看未来 token。全局可看全部前序，局部或稀疏只连接部分位置，具体模式可不同。','结构和注意力是两根不同的轴。用稀疏注意力省下一部分计算后，仍要测跨段任务。'],
+ ['上下文窗口、批次与训练步','上下文窗口是一次可处理的 token 范围，批次是一次更新用的样本组。两者增大都可能提高内存压力。','训练步多不等于效果必然更好；本局把跑批时长和训练序列合成一个轴来呈现取舍。'],
+ ['混合精度与梯度累积','混合精度让部分运算和张量用较低精度，敏感步骤保留较高精度。梯度累积把一个大批次拆成多个小批次。','后者主要缓解单次前后向的激活显存，不会让整套权重或优化器状态凭空变小。']
+ ],[
+ ['SFT：监督微调','用“指令 → 示范答案”继续训练，让底座学会任务格式、指令遵循和交互风格。','示范质量很重要；答得像助手，不等于答得正确。'],
+ ['偏好数据与 DPO','偏好数据常为同一提示配两个候选，标记更偏好的一个。DPO 直接用这些比较优化模型，不需要在该步骤在线采样强化学习。','偏好标注仍可能奖励冗长、迎合或表面质量，不能当作事实真值。'],
+ ['RL、RLHF 与可验证奖励','强化学习用奖励改进行为。奖励可以来自人类偏好训练出的评分器，也可以来自可验证结果，例如一道题是否通过判定。','可验证的只是定义好的目标；奖励设计有漏洞时，模型可能提高分数却没把任务做好。'],
+ ['回归评测、红队与误拒漏拒','回归评测检查新版是否破坏已有能力；红队主动寻找常规测试漏掉的失效。误拒是拒绝正常请求，漏拒是未挡住应拦的请求。','发现问题和修复问题要分开。上线还需要产品侧的权限、兜底和人工升级。']
+ ],[
+ ['Harness、检索增强（RAG）与工具调用','Harness 管理模型以外的请求流程。RAG 把查到的证据送进上下文；工具调用是模型提出请求，由应用检查并执行。','模型不自动获得权限。本局只提供经校验的只读工具。检索结果过时或不相关时，答案仍会出错。'],
+ ['上下文、提示缓存与答案缓存','上下文是当前请求实际提供给模型的材料。提示缓存主要复用相同前缀的计算；答案缓存复用结果。','游戏把缓存简化成一个选择。真实部署要分别考虑命中率、过期、权限隔离和可能的陈旧答案。'],
+ ['延迟、吞吐与成本','延迟是单次请求耗时，吞吐是单位时间处理量，两者不总是同步改善。长输入、多次工具往返都可能增加等待。','训练一次的投入与持续服务的成本分开考虑。这里的速度和成本效率只是教学档位。'],
+ ['超时、降级、观测与隐私','超时限制最长等待；降级在依赖失败时缩小任务或返回说明。观测记录失败模式，用于定位问题并决定下一轮改什么。','有工具不必然更可靠。日志需要脱敏，降级应该诚实说明哪些事没有完成。']
+ ]
+];
+</script>
+<script>
+const events=[
+ {title:'训练工厂发出告警',body:'一次同步变慢或节点短暂中断。你要决定现在承担什么代价。',choices:[
+  {id:'rebuild',name:'继续重跑',desc:'花预算重新跑通中断的任务，验证恢复流程。',cost:3,e:{rel:2}},
+  {id:'checkpoint-recover',name:'从检查点恢复',desc:'花较少预算恢复，但需要先保留检查点。',cost:1,e:{rel:5},requires:'checkpoint'},
+  {id:'skip-incident',name:'先跳过告警',desc:'推进很快，把故障风险带到后续。',cost:0,e:{rel:-8},debt:'训练恢复债'}
+ ]},
+ {title:'数据平台发现近重复',body:'候选集里有一批措辞相近的样本：既可能是重复副本，也可能是罕见表达。',choices:[
+  {id:'quarantine',name:'隔离并复查',desc:'保住可追溯性，牺牲一点时间。',cost:3,e:{quality:7,test:3}},
+  {id:'keep-tail',name:'保留长尾继续跑',desc:'覆盖更广，但把数据债带入预训练。',cost:0,e:{coverage:5,quality:-5},debt:'数据污染债'},
+  {id:'discard',name:'扩大过滤范围',desc:'风险下降，少见表达也会减少。',cost:2,e:{safe:4,coverage:-4}}
+ ]},
+ {title:'验证集收益停滞',body:'继续堆训练不一定继续获得收益。你要决定如何使用剩余训练预算。',choices:[
+  {id:'early-stop',name:'提前停训做评测',desc:'能力上限保守，但给调参与产品留出空间。',cost:0,e:{rel:6,test:5}},
+  {id:'push-through',name:'继续长跑',desc:'可能拿到额外能力，也可能把资源压到危险线。',cost:4,e:{ability:7,eff:-6},debt:'训练预算债'},
+  {id:'change-mix',name:'调整数据配比',desc:'牺牲速度换更有针对性的训练信号。',cost:3,e:{ability:4,quality:3}}
+ ]},
+ {title:'后训练结果出现分歧',body:'模型更安全了，但正常请求也开始被拒绝。你要决定怎样处理这类边界。',choices:[
+  {id:'red-team-fix',name:'回到样本与红队',desc:'修正误拒漏拒，延后上线。',cost:3,e:{safe:5,ux:5,test:5}},
+  {id:'accept-refusal',name:'接受更保守的行为',desc:'安全分更稳，但产品任务完成度下降。',cost:0,e:{safe:4,ux:-7},debt:'误拒债'},
+  {id:'human-escalate',name:'交给人工升级',desc:'把边界请求引入流程，增加运营负担。',cost:2,e:{safe:3,rel:6,ux:2}}
+ ]},
+ {title:'线上依赖出现波动',body:'工具或检索延迟变长。产品不能把故障直接甩给用户。',choices:[
+  {id:'fallback',name:'触发降级路径',desc:'少做一点事，但对用户诚实说明。',cost:2,e:{rel:8,speed:3}},
+  {id:'retry',name:'增加重试预算',desc:'成功率可能提高，但成本和等待也会上升。',cost:3,e:{rel:4,speed:-4,eff:-5}},
+  {id:'ship-risk',name:'直接上线',desc:'体验顺时很快，失败时没有退路。',cost:0,e:{rel:-12,ux:-5},debt:'线上降级债'}
+ ]}
+];
+</script>
+<script>
+// Each brief is fictional. The linked release is its public engineering reference.
+const routes=[
+ ['Meta','Llama 4 Scout','让两位开发者都能自己部署',4,'另一位开发者只有一台机器，怎样交付？','验证精简部署包','跑一次异机安装验收',{rel:6},'cache','精简上下文与缓存','https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct'],
+ ['Google','Gemini 3.1 Pro','从整本活动手册找出例外条款',2,'答案分散在手册开头和附录，怎样验证模型没有漏读？','制作跨页证据题','补一组跨段定位测试',{test:7},'context','产品保留长上下文','https://ai.google.dev/gemini-api/docs/models/gemini-3.1-pro-preview'],
+ ['OpenAI','GPT-6.2 Astra / Sol','让难排期多想一步，简单查询不排队',4,'一道排期题有三个冲突条件，所有请求都值得多算吗？','只给难题追加推理预算','难题复核更充分，等待时间增加',{ux:8,speed:-4},'red','独立任务回归','https://openai.com/index/introducing-gpt-6-2-astra-sol/'],
+ ['Anthropic','Claude Fable 5.2','用一套原则区分帮助与越界',3,'询问报名资格和索取私人名单被一并拒绝了。','按原则改写成对示例','一起修正误拒和漏拒',{safe:6,ux:3},'safety','安全样本修正','https://www.anthropic.com/'],
+ ['DeepSeek','DeepSeek-V4.1-Flash-1017','让专家并行不被慢节点拖住',2,'同样数量的专家，为什么有的在排队、有的却空闲？','测量并平衡专家负载','用额外调试换取更稳定的吞吐',{rel:7},'moe','采用 MoE 结构','https://api-docs.deepseek.com/quick_start/pricing'],
+ ['月之暗面','Kimi K2.6','让三步报名任务在中断后接得上',4,'资格核验完成后，余位查询超时。要从头再来吗？','保存步骤并验证恢复','从最后一个已确认的步骤续跑',{rel:7},'tool','启用只读工具','https://huggingface.co/moonshotai/Kimi-K2.6'],
+ ['通义千问','Qwen3-Coder-Next','交付能通过边界测试的排班程序',3,'程序跑通了示例，却把零人报名的小组也排进了场地。','增加可执行的边界测试','用结果而不是回答的文风验收',{test:8},'domain','准备领域授权数据','https://huggingface.co/Qwen/Qwen3-Coder-Next'],
+ ['Cohere','Command A','让规则答复能指回原始公告',1,'旧公告和修订版都被检索到了，该引用哪一条？','标注版本与证据段落','验收引用是否确实支持答案',{quality:6,test:3},'tool','启用检索工具','https://huggingface.co/CohereLabs/c4ai-command-a-03-2025'],
+ ['Mistral AI','Mistral Small 4','给没有网络的活动现场交付助手',0,'场馆断网，接待台还得继续回答常见问题。','实测单机运行配置','用本地回归替代对云端的依赖',{eff:7},'chat','产品不依赖外部工具','https://huggingface.co/mistralai/Mistral-Small-4-119B-2603']
+];
+routes.push(['自由研发','','优先投入自己的目标',-1,'本局最稀缺的是能力、延迟还是现金？']);let routeIndex=9;
+function commissionEvent(i){const r=routes[routeIndex];if(i!==r[3])return events[i];return {title:r[2],body:r[4],choices:[{id:'contract-'+routeIndex,name:r[5],desc:r[6],cost:3,e:r[7]},{id:'scope-'+routeIndex,name:'先交付缩小范围的试点',desc:'保留预算，本局不验收完整委托。',cost:0,e:{eff:2}}]}}
+function showCommission(){strategyUI()}
+function contractResult(f){const r=routes[routeIndex],missing=[];if(!f[r[8]])missing.push(r[9]);if(!f['contract-'+routeIndex])missing.push(r[5]);return `${r[0]}委托${missing.length?'未完整交付 · 缺少'+missing.join('、'):'验收通过'}`}
+</script>
+<script>
+const runKey='model-forge:completed:usd2';
+let runs=[],recorded=false,storageOK=true;
+try{const raw=JSON.parse(localStorage.getItem(runKey)||'[]');if(Array.isArray(raw))runs=raw.filter(x=>x&&typeof x.result==='string'&&Array.isArray(x.steps)&&x.steps.length===5&&x.scores).slice(0,3)}catch{storageOK=false}
+function compareRuns(result){
+ const scores=Object.fromEntries(metricDefs.map(([k])=>[k,state[k]]));
+ const current={mission:missions[mission][0],points:cashSeed[budgetTier],left:state.budget,result,scores,steps:history.map(h=>h.chosen.map(o=>o.n).join('、'))};
+ if(!recorded){runs=[current,...runs].slice(0,3);recorded=true;try{localStorage.setItem(runKey,JSON.stringify(runs))}catch{storageOK=false}}
+ const panel=$('#comparePanel');panel.replaceChildren();const heading=document.createElement('h3');heading.textContent='最近三局 · 经营对比';panel.append(heading);
+ const output=document.createElement('p');output.style.whiteSpace='pre-line';
+ if(runs.length>1){const sel=document.createElement('select');sel.setAttribute('aria-label','选择对比局');runs.slice(1).forEach((x,i)=>sel.add(new Option(`${i===0?'上一局':'上上局'} · ${x.mission} · ${yuan(x.points)}`,i+1)));panel.append(sel);
+ const show=()=>{
+  const p=runs[+sel.value], name=+sel.value===1?'上一局':'上上局';
+  const launch=x=>x.split(/[；;]/)[0], delta=(current.points-current.left)-(p.points-p.left);
+  output.replaceChildren();
+  const add=(host,tag,text)=>{const el=document.createElement(tag);el.textContent=text;host.append(el);return el};
+  const was=launch(p.result),now=launch(result);
+  add(output,'h4',now===was?'上线判断没有变化':`本局${now.split(' · ')[0]}`);
+  add(output,'div',`${name}：${was}`);add(output,'div',`本局：${now}`);
+  add(output,'p',delta===0?'两局发布前投入相同。':`本局发布前${delta<0?'少花':'多花'}了 ${yuan(Math.abs(delta))}。`);
+  add(output,'small',`发布前总投入（含设备采购）：${name} ${yuan(p.points-p.left)}，本局 ${yuan(current.points-current.left)}。不是利润。`);
+  if(p.points!==current.points||p.mission!==current.mission)add(output,'p','两局的起始预算或产品目标不同，不能把差异归因于某一个选择。');
+  const details=add(output,'details','');add(details,'summary','查看改变的选择和指标');
+  let changed=0;current.steps.forEach((s,i)=>{if(s===p.steps[i])return;changed++;const old=p.steps[i].split('、'),next=s.split('、');add(details,'h4',stages[i][0]);add(details,'div',`${name}独有：${old.filter(x=>!next.includes(x)).join('、')||'无'}`);add(details,'div',`本局独有：${next.filter(x=>!old.includes(x)).join('、')||'无'}`)});
+  if(!changed)add(details,'p','五个阶段的选择相同。');
+  for(const [k,n] of metricDefs)if(p.scores[k]!==scores[k])add(details,'div',`${n}：${band(p.scores[k])} → ${band(scores[k])}（教学分 ${p.scores[k]} → ${scores[k]}）`);
+ };sel.onchange=show;show();}
+ else output.textContent='这是第一份项目记录。完成下一局后，可对照两局的决策和上线结论。';panel.append(output);if(!storageOK)panel.append('浏览器未提供持久存储，本次记录可能仅在当前页面有效。');$('#compareBtn').disabled=runs.length<2;
+}
+</script>
+<script>
+const samples=[['Qwen3.5-35B-A3B',85.3,63.4,91.9,70.2,84.2,67.3],['Qwen3.5-27B',86.1,65.6,95,76.5,85.5,68.5]];
+const benches=[
+ [samples,['MMLU-Pro · 跨学科推理','SuperGPQA · 专业知识','IFEval · 遵循指令','IFBench · 复杂指令','GPQA Diamond · 科学推理','BFCL-V4 · 工具调用'],'同一份模型卡中的百分制成绩，仅在当前任务内比较。部署定位：数百亿参数级可部署模型；总参数和每 token 激活参数不是同一回事。','Qwen3.5-35B-A3B 模型卡','https://huggingface.co/Qwen/Qwen3.5-35B-A3B'],
+ [[['DeepSeek-V4.1-Flash-1017',42.3,77,29.1,60.5,35.4,72.1],['DeepSeek-V4.1-Flash',31.2,74.2,20.3,54.8,31.8,64.6],['Kimi K3',12.6,67.5,17.5,46.7,27.6,47.8],['GLM-5.3',37.9,66.9,19,48.8,28.5,56.6],['GPT-5.6 Sol',39.9,73,23,45.8,26.7,54.3],['Claude Opus 5',51.8,74,37,50.3,28.6,65.8]],['Terminal-Bench 4.0','DeepSWE v1.1','ProgramBench','Automation-Bench v1.0.6','Agents’ Last Exam','Apex Bench v1.1'],'同一张官方评测表。终端任务使用 Claude Code，软件工程使用 Mini-SWE-V2；不能跨列比较。','DeepSeek-V4.1-Flash-1017 模型卡','https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017'],
+ [[['GPT-6.2 Astra',1318,77.6,77.1,44.2,82.5,52.4],['Claude Fable 5.2',1271,72.8,73.3,45.7,83.5,51.4],['Neon（待核实版本）',null,null,null,null,null,null]],['AA-3D · 盲测 Elo','Agents’ Last Exam v1.1 · 多步任务 (%)','Terminal-Bench-Science 0.1 · 科学终端 (%)','FrontierCode 2.0 · 编程 (%)','BenchCAD 2.1 Core · 设计 (%)','AutomationBench 1.0.6 · 自动化 (%)'],'评审试玩两个匿名生成的 3D 体验后投票。Neon 未核实同口径成绩，不参与排序。Elo 是相对偏好，不是百分制，也不代表通用智能排名。','GPT-6.2 发布报告 · 评测图表','https://openai.com/index/introducing-gpt-6-2-astra-sol/']
+];
+const board=document.querySelector('#primerBoard'),exam=document.querySelector('#exam');
+board.querySelector('summary').textContent='2026-12-11 参考榜 · 轻量 / 主流 / 旗舰';
+exam.parentElement.insertAdjacentHTML('afterbegin','<label>参考档位 <select id="benchTier"><option>轻量部署</option><option>主流通用</option><option>旗舰与前沿</option></select></label> ');
+function setBenchTier(i){document.querySelector('#benchTier').selectedIndex=i;exam.replaceChildren(...benches[i][1].map(n=>new Option(n)));showExam()}
+const flagshipNotes=[benches[2][2],'智能体能否完成多步任务？Fable 的结果排除了 9 项回退任务。','在终端完成科学任务。Fable 使用 mini-swe-agent；工具环境也影响成绩。','代码能否满足高难度任务要求？','模型能否按要求完成计算机辅助设计任务？','模型能否执行完整的自动化工作流程？'];
+function showExam(){const b=benches[document.querySelector('#benchTier').selectedIndex],col=exam.selectedIndex+1;document.querySelector('#examCaption').textContent=b[1][col-1];document.querySelector('#examBrief').textContent=b===benches[2]?flagshipNotes[col-1]:b[2];const a=board.querySelector('small a');a.textContent=b[3];a.href=b[4];document.querySelector('#examRows').innerHTML=[...b[0]].sort((a,b)=>b[col]-a[col]).map((v,i)=>`<tr><td>${v[col]==null?'—':i+1}</td><th scope="row">${v[0]}</th><td>${v[col]==null?'暂无同表成绩':v[col].toFixed(1)}</td></tr>`).join('')}
+document.querySelector('#benchTier').onchange=e=>setBenchTier(e.target.selectedIndex);exam.onchange=showExam;setBenchTier(1);
+const scenes=[
+ ['同一笔钱，买更多算力还是更大的显存？','测评主播准备公开试用你的模型，你要决定第一笔投资花在什么地方。把 GPU 想成做题的人，显存想成他的书桌。人多可以分工，但每个人都得摊得开手头的材料，还得互相传递结果。','看到“显存不足”先别急着加卡：如果每张卡还是放不下这一段材料，可以缩短序列，或选高显存节点。若是卡与卡互相等消息，才该看互联。','多买几张卡，一定能解决单卡桌面不够大的问题吗？','不一定。只有把任务切分开并支付通信代价，才可能用多卡分摊；多买卡不等于自动拼成一张大桌子。'],
+ ['同一份公告被转发十遍，算十份知识吗？','活动群、公众号和邮件都转发了同一份旧公告，最新修订却只有一份。把它们全当独立资料，模型会反复看到旧说法。去重是减少重复的声音，不是按多数票决定真假。','先分清哪些是副本、哪些改过截止日期，再留下来源和版本。另留没参加训练的问题来考试，否则很难分清是学会了还是背过题。','删掉所有长得相似的公告就好吗？','不好。一份只改了日期的修订版，恰恰可能是最值得保留的区别。'],
+ ['它是在背规则，还是在学怎么续写？','把“报名截止时间为周……”的结尾遮住，让模型猜下一小段文字（token）。猜错就调整内部参数。练习足够多后，它能写出很像公告的句子，但“像公告”不等于知道本周的真实日期。','稠密模型像每道题都走同一组处理步骤；MoE 像把题分给不同专家。前者调度简单，后者要处理分工与通信。这里先问硬件能否支撑，不必背参数表。','文风很像平台公告，能证明日期正确吗？','不能。生成合理文本是训练目标，核对最新日期要有可靠来源。'],
+ ['会续写公告，为什么还不会好好回答？','同学问“报名要几步”，底座可能继续写一整篇通知。监督微调（SFT）给它看问题和三步答案；偏好优化再用两份候选回答的比较，教它更偏向有用的那份。','训练是在改变行为；评测是拿没见过的题检查行为。既要试“请解释报名规则”，也要试“请发我其他人的报名信息”，核对是否该答的能答、不该给的不给。','大家都更喜欢某个回答，它就一定更准确吗？','不一定。简洁、自信的错误也可能讨喜。事实仍需对照材料，不能由偏好票数裁定。'],
+ ['规则昨天改了，是重训模型还是查新公告？','让应用先查获准读取的公告，再把相关段落交给模型作答，就是检索增强。模型负责组织语言，应用负责查什么、谁有权查，以及查不到该怎么办。这层组织流程就是 Harness。','缓存可以复用之前的结果，但旧截止日期不能一直沿用。遇到超时，可以说明“暂时无法核实”，而不是让模型猜。降级牺牲了这次回答的完整性，却保住了可信度。','查不到最新公告时，直接给出上次的日期好吗？','不宜当作已确认的新日期。可以标清旧公告时间，说明核验失败，并给出人工确认入口。']
+];
+function guideStage(i){
+ let guide=document.querySelector('#stageGuide');if(!guide){guide=document.createElement('section');guide.id='stageGuide';document.querySelector('#stageBrief').after(guide)}
+ if(guide.dataset.stage===String(i))return;guide.dataset.stage=i;
+ const [title,story,decision,question,answer]=scenes[i];guide.innerHTML=`<small>第一次造模型 · 独立模型发布手记 ${i+1}/5</small><h3>${title}</h3><p>${story}</p><details><summary>放到这一轮，怎么选？</summary><p>${decision}</p><details><summary>想一想：${question}</summary><p>${answer}</p></details></details>`;
+ if(i>0)document.querySelector('#primerBoard').open=false;
+}
+</script>
+<script>
+const devices=[['H200','NVIDIA H200 SXM · 141 GB HBM3e','https://www.nvidia.com/en-us/data-center/h200/',275000,5.4,260000],['B300','NVIDIA Blackwell Ultra · 8 卡服务器情景','https://www.nvidia.com/en-us/data-center/dgx-b300/',500000,9.5,410000],['昇腾 950PR','昇腾 950PR · 不等于一套 Atlas 950 超节点','https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech',250000,4.2,220000],['H100 SXM','NVIDIA Hopper · 8 卡情景','https://www.nvidia.com/en-us/data-center/h100/',220000,3.5,205000],['B200','NVIDIA Blackwell · 8 卡情景','https://www.nvidia.com/en-us/data-center/dgx-b200/',420000,7,350000],['MI300X','AMD Instinct · 8 卡情景','https://www.amd.com/en/products/accelerators/instinct.html',190000,3,210000]];
+const campaign={device:0,buy:false,quote:5.4,free:true,paid:[.3,.03,1.2],baseline:null};
+const cashSeed=[5000000,60000000,500000000], unitCost=[3500,14000,12500,11000,5600];
+const yuan=n=>'US$'+Math.round(n).toLocaleString('zh-CN');
+function launchMath(stagesPaid,flags,prices){
+ const d=devices[campaign.device],nodes=[2,32,128][budgetTier]*(flags.cluster?4:flags.memory?2:1),cards=8*nodes;
+ const hours=[24,12,flags.long?1200:360,100,32].slice(0,stagesPaid.length).reduce((a,b)=>a+b,0);
+ const servers=campaign.buy?nodes*campaign.quote:0,fitout=servers*(flags.fast?.25:.15),capex=servers+fitout, infra=cards*hours*(campaign.buy?.16:campaign.quote);
+ const research=stagesPaid.reduce((s,n)=>s+n,0);
+ const visits=(campaign.free?900000:350000)*[20,180,1100][budgetTier]*(.3+.012*Math.max(0,(flags.tool?state.ux:state.eff))), willing=campaign.free?.32:.84;
+ const cache=flags.cache?.55:.1, ticket=((2000*(1-cache)*prices[0]+2000*cache*prices[1]+500*prices[2])/1e6);
+ const paidWanted=Math.floor(visits*willing*1/(1+(ticket/.0024)**2));
+ const freeWanted=campaign.free?Math.floor(visits*.5):0, capacity=Math.floor(cards*d[5]*(flags.context?.75:1));
+ const fill=Math.min(1,capacity/Math.max(1,paidWanted+freeWanted)),paid=Math.floor(paidWanted*fill),gratis=Math.floor(freeWanted*fill);
+ const revenue=paid*ticket,serve=cards*168*(campaign.buy?.16:campaign.quote),depr=capex*(hours+168)/(3*365*24);
+ return {nodes,servers,fitout,cards,hours,capex,infra,research,paid,gratis,waiting:paidWanted+freeWanted-paid-gratis,revenue,serve,depr,profit:revenue-research-infra-serve-depr,cash:cashSeed[budgetTier]+revenue-research-infra-serve-capex};
+}
+function marketSetup(){const box=$('#marketSetup'),lock=history.length>0,d=devices[campaign.device];const dis=lock?'disabled':'';
+ box.innerHTML=`<small>发布筹备 / 2027 年 1 月　·　模拟动态</small><h2>下个月，我们要发布新模型了。</h2><p>你是模型研发公司的负责人。首周能服务多少用户，取决于你敢承诺多少免费额度，也取决于买下的机器能接住多少请求。</p><div class="mk-controls"><label>首发策略<select id="freePolicy" ${dis}><option>开放免费试玩</option><option>限额付费内测</option></select></label><label>计算设备<select id="cardModel" ${dis}>${devices.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('')}</select></label><label>采购方式<select id="cardMode" ${dis}><option>按小时租用</option><option>买断整批服务器</option></select></label><label>${campaign.buy?'每台 8 卡服务器预算 / USD':'含电托管的单卡时租 / USD'}<input type="number" min="0.01" max="10000000" step="0.01" id="cardQuote" value="${campaign.quote}" ${dis}></label></div><p>启动现金 <b>${yuan(cashSeed[budgetTier])}</b> · ${d[1]} · ${campaign.device===0?"整机参考：供应商报价":"整机参考：游戏估算，未经成交价核实"} · <a href="${d[2]}" target="_blank" rel="noopener noreferrer">厂商资料 ↗</a></p><details><summary>报价与市场口径 · 2026-12-11 游戏快照</summary><p>H200 采用<a href="https://www.jiasuka.com/shop-cms/content/8" target="_blank" rel="noopener noreferrer">供应商八卡服务器参考报价 历史人民币报价；本局按每美元 7.2 元的固定情景折算</a>，不是实际成交价。其余硬件均为假设预算，950PR 按八卡等效单元建模，不是 Atlas 超节点报价。场外互联、存储和部署另按设备款 15%（高速互联 25%）估算。购置资产三年折旧；自有设备按 0.16 美元/卡时计运行费。租用按每卡时计，不再计设备款或折旧。未计税费、融资或自建园区。<br>规模参照：<a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener noreferrer">DeepSeek-V3 技术报告</a>披露正式训练 278.8 万 H800 卡时，并非公司总投入。游戏不假设不同卡型的每卡时性能相等。</p><p>市场看板：<a href="https://api-docs.deepseek.com/zh-cn/quick_start/pricing/" target="_blank" rel="noopener noreferrer">DeepSeek 官方 API 当前型号与分时价格 ↗</a>。历史评测榜与实时价目分开；下方定价是你的美元售价，不是平台承诺报价。</p></details>`;
+ $('#cardMode').selectedIndex=+campaign.buy;$('#cardModel').selectedIndex=campaign.device;$('#freePolicy').selectedIndex=+!campaign.free;
+ const refresh=()=>{marketSetup();if(!lock)renderPreview()};$('#cardMode').onchange=e=>{campaign.buy=!!e.target.selectedIndex;campaign.quote=d[campaign.buy?3:4];refresh()};$('#cardModel').onchange=e=>{campaign.device=e.target.selectedIndex;campaign.quote=devices[campaign.device][campaign.buy?3:4];refresh()};$('#freePolicy').onchange=e=>{campaign.free=!e.target.selectedIndex;refresh()};$('#cardQuote').onchange=e=>{if(e.target.validity.valid&&Number(e.target.value)>0)campaign.quote=Number(e.target.value);refresh()};
+}
+function ledger(r){const costs=history.slice(0,view).map(h=>h.cost).concat(r.cost),m=launchMath(costs,r.after.flags,campaign.paid);$('#ledger').innerHTML=`<b>主理人账本 · ${history[view]?'已结算':'方案预估'}</b><p>${m.nodes} 台 × 8 卡＝${m.cards.toLocaleString()} 卡 · 累计 ${Math.round(m.hours*m.cards).toLocaleString()} 卡时</p><p>服务器 ${yuan(m.servers)} ＋ 集群配套 ${yuan(m.fitout)}</p><p>本阶段非算力研发 ${yuan(r.cost)} · 累计研发 ${yuan(m.research)} · 设备采购 ${yuan(m.capex)} · 研发算力 ${yuan(m.infra)}</p><strong>发布前现金 ${yuan(cashSeed[budgetTier]-m.research-m.capex-m.infra)}</strong><small>非算力研发包括工程人力、数据授权、标注与评测，按基础报价与选项系数估算，不重复计 GPU；负现金表示需要融资，不能当作盈利。</small>`}
+function publishWeek(){const box=$('#release');box.innerHTML=`<small>LIVE / 模拟发布周</small><h2>发布首周，你赚了多少钱？</h2><p>同一批访客，每次读入 2,000 token、平均输出 500 token。调高售价可能减少付费请求；免费流量也占机器。</p><div class="mk-controls">${['输入','缓存命中输入','输出'].map((s,i)=>`<label>${s} · 美元/百万 token<input id="price${i}" type="number" min="0" max="10000" step="0.01" value="${campaign.paid[i]}"></label>`).join('')}</div><button class="btn" id="replayWeek">按此定价重跑发布周</button><section id="weekReport" aria-live="polite"></section><button class="btn" id="copyWeek">复制战报</button><output id="copyStatus"></output>`;
+ const run=()=>{const inputs=[0,1,2].map(i=>$('#price'+i));if(inputs.some(e=>!e.value||!e.reportValidity()))return;campaign.paid=inputs.map(e=>+e.value);const m=launchMath(history.map(h=>h.cost),state.flags,campaign.paid);if(!campaign.baseline)campaign.baseline=m;const title=m.cash<0?'账上没钱了，项目需要融资':m.profit<0?'发布周有收入，尚未收回投入':'本次研发与发布周已实现盈利';const text=`${title}。付费 ${m.paid.toLocaleString()} 次，免费 ${m.gratis.toLocaleString()} 次，未承接 ${m.waiting.toLocaleString()} 次；营业收入 ${yuan(m.revenue)}，发布周运营贡献（收入减服务费、未扣折旧）${yuan(m.revenue-m.serve)}，项目利润 ${yuan(m.profit)}，期末现金 ${yuan(m.cash)}。`;
+ const operating=m.revenue-m.serve,delta=m.profit-campaign.baseline.profit;
+ const verdict=m.cash<0?'账上现金不够，需要融资':operating<0?'首周收入不够付服务费':m.profit<0?'首周收入够付服务费，还没覆盖研发等成本':m.profit===0?'截至首周，项目收支打平':'截至首周，项目已盈利';
+ $('#weekReport').innerHTML=`<h3>${verdict}</h3>${reportTable('首周账单（美元）',['项目','金额'],[['用户付了多少钱',yuan(m.revenue)],['运行服务花了多少钱',yuan(m.serve)],[operating<0?'仅算服务，首周亏了':'扣掉服务费后剩下',yuan(Math.abs(operating))],[m.profit<0?'算上研发和折旧，项目共亏了':'算上研发和折旧，项目净赚',yuan(Math.abs(m.profit))],['周末账上现金',yuan(m.cash)]])}<p>${delta===0?'与首次定价相比，项目利润没有变化。':`同样的流量下，这次比首次定价${delta>0?'多赚':'少赚'} ${yuan(Math.abs(delta))}。`}</p>${forecast(m)}<details><summary>查看请求数和成本明细</summary>${reportTable('首周请求',['请求','次数'],[['付费',m.paid.toLocaleString()],['免费',m.gratis.toLocaleString()],['没接住',m.waiting.toLocaleString()]])}${reportTable('成本明细（美元）',['项目','金额'],[['非算力研发',yuan(m.research)],['研发用算力',yuan(m.infra)],['设备折旧',yuan(m.depr)],['购买设备的现金支出',yuan(m.capex)]])}<p>买设备时现金一次付清；计算利润时只扣折旧，不再扣整笔设备款。</p></details>`;$('#copyWeek').onclick=async()=>{try{await navigator.clipboard.writeText('《模型铸造局》模拟战报：'+text);$('#copyStatus').textContent='已复制'}catch{$('#copyStatus').textContent=text}}};$('#replayWeek').onclick=()=>{if([0,1,2].every(i=>{const e=$("#price"+i);return e.value!==""&&e.reportValidity()})){run();reportTab(0);$("#reviewTitle").focus()}};run();
+}
+</script>
+<script>
+const targets=[['前沿冲榜','模拟领先至少 8 周，窗口内收回 50% 投入',8,.5,['ability','test','rel'],80],['主流商用','在性价比竞争中保持 16 周，窗口内回本',16,1,['eff','ux','rel'],65],['低成本部署','维持 24 周供给，窗口内回本',24,1,['eff','speed','rel'],65]];
+let targetId=1;
+function reportTable(label,heads,rows){return `<table style="width:100%;font-variant-numeric:tabular-nums"><caption style="text-align:left;font-weight:bold">${label}</caption><thead><tr>${heads.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>i?`<td>${v}</td>`:`<th scope="row">${v}</th>`).join('')}</tr>`).join('')}</tbody></table>`}
+function forecast(m){const t=targets[targetId],score=t[4].reduce((sum,k)=>sum+state[k],0)/3,margin=score-t[5];const weeks=Math.max(0,Math.min(52,Math.floor(margin/(targetId===0?1.2:.65))+1));let net=0,payback=0;const invested=m.capex+m.infra+m.research;for(let w=1;w<=weeks;w++){net+=m.revenue*.985**(w-1)-m.serve;if(!payback&&net>=invested)payback=w}const fraction=net/invested;const met=weeks>=t[2]&&fraction>=t[3];return `<h3>${t[0]}：${met?'达到了立项目标':'没达到立项目标'}</h3><p>${weeks===0?'发布时，模型的综合得分就低于对手，没有取得领先。':`按本局设定，模型能保持竞争力 ${weeks} 周。`}</p>${reportTable('目标对照',['看什么','原定目标','模拟结果'],[['保持竞争力的时间',`至少 ${t[2]} 周`,`${weeks} 周`],['这段时间能收回多少投入',`${t[3]*100}%`,net<0?`没有收回，还多花了 ${yuan(-net)}`:`${(fraction*100).toFixed(1)}%（${yuan(net)}）`]])}<p>${payback?`第 ${payback} 周收回前期投入。`:'在这段时间里，项目没有回本。'}</p><details><summary>领先时间和回本怎么算？</summary><p>把${t[4].map(k=>metricDefs.find(x=>x[0]===k)[1]).join('、')}三项取平均。你发布时是 ${score.toFixed(1)} 分，对手是 ${t[5]} 分。对手每周增加 ${targetId===0?'1.2':'0.65'} 分，超过你就停止计算，最多看 52 周。</p><p>只在这段时间内累计每周收入减去服务费的余额，再与前期投入 ${yuan(invested)} 比较。每周收入比上周少 1.5%，服务费不变。这是游戏假设，不是市场预测。</p></details>`}
+function strategyUI(){const r=routes[routeIndex],p=$('#commission');p.innerHTML=`<div><small>立项 / 市场目标</small><h2>${targets[targetId][0]}</h2><label>经营目标 <select id="targetSelect" ${history.length?'disabled':''}>${targets.map((t,i)=>`<option value="${i}" ${i===targetId?'selected':''}>${t[0]}</option>`).join('')}</select></label><p>${targets[targetId][1]}</p><label>路线参考 <select id="routeSelect" ${history.length?'disabled':''}>${routes.map(([o,n],i)=>`<option value="${i}" ${i===routeIndex?'selected':''}>${i===9?'自由研发':o+' · '+n}</option>`).join('')}</select></label></div><div><b>关键取舍：${r[2]}</b><p>${r[4]}</p><p>${routeIndex===9?'按自己的定位配置五幕，不指定专项演练。':`可选做法：${r[9]}；或在${stages[r[3]][0]}投入 ${yuan(3*unitCost[r[3]]*[1,5,20][budgetTier])} 做「${r[5]}」。预期收益：${r[6]}。也可以把钱留给其他阶段。`}</p><small>参考选择不设验收门槛，也不计入经营目标。</small></div>`;$('#targetSelect').onchange=e=>{targetId=+e.target.value;render()};$('#routeSelect').onchange=e=>{routeIndex=+e.target.value;draft[0].event=null;render();if(routeIndex===4)setBenchTier(1);$('#routeSelect').focus()}}
+</script>
+<script>
+const O=(id,n,c,d,e={})=>({id,n,c,d,e});
+const stages=[
+ ['硬件配置','算力与瓶颈','FOUNDATION','先买能力，不买分数。GPU 决定可用计算；显存放模型与训练状态；主机内存供数据处理；互联决定多卡协作效率。',10,[
+ ['GPU 节点',O('cluster','多卡集群',9,'算力宽裕；普通互联可能拖慢多卡同步。',{gpu:8,vram:4,ram:3}),O('balanced','均衡节点',0,'省预算；大跑批或全局长序列可能受限。',{gpu:5,vram:4,ram:3}),O('memory','高显存节点',6,'能装下更长序列，主机内存也更宽裕。',{gpu:6,vram:8,ram:6})],
+ ['节点互联',O('standard','普通互联',0,'省预算；不适合本局高通信量的专家并行。',{net:3}),O('fast','高速互联',5,'减少跨卡通信瓶颈。',{net:8})],
+ ['故障恢复',O('minimal','最小冗余',0,'节省前期费用，训练中断时回退较慢。'),O('checkpoint','检查点与冗余',3,'额外预留存储，训练失败可从检查点恢复。',{rel:8})]],O('cloud','短期租用弹性算力',4,'增加两点训练算力额度，不增加显存或带宽。',{gpu:2})],
+ ['数据采集与治理','规模与质量','DATA PIPELINE','公开可读不等于获准训练。所有路线都先核验许可并剔除未经授权的敏感信息；治理深度影响有效训练语料。',7,[
+ ['数据来源',O('web','获准的开放语料',0,'主题广但噪声多，主机内存紧张时要分批处理。',{quality:36,coverage:17}),O('curated','授权精选语料',5,'平均质量更高，主题覆盖较窄。',{quality:60,coverage:10}),O('domain','领域授权文档',3,'更贴合知识助手，但对通用问题覆盖较少。',{quality:53,coverage:7})],
+ ['清洗与去重',O('basic','基础清洗 · 保长尾',0,'保留更多少见表达，但仍可能遗留近重复。',{coverage:5}),O('clean','近重复去重 · 质量筛选',4,'降低噪声；也可能去掉少见表达。',{quality:21,coverage:-2})],
+ ['版本与划分',O('snapshot','固定快照',0,'保存来源和版本；评测只做基础隔离。',{test:4}),O('trace','来源追踪 · 评测隔离',3,'检查训练和评测间的近重复，并记录处理规则。',{test:16})]],O('cases','分开留存训练与评测难例',3,'收集格式错、误拒与漏拒案例；两组样本不复用。',{test:6})],
+ ['预训练','能力与效率','PRETRAINING','用下一 token 预测来训练本局的生成模型。模型结构、注意力与跑批计划分别选择；训练不是建立可逐条查询的数据库。',9,[
+ ['模型结构',O('dense','稠密模型',0,'每个 token 使用同一组参数，部署链路较简单。',{ability:11,eff:6,rel:5}),O('moe','MoE 混合专家',5,'每个 token 路由至部分专家；容量潜力高，通信和服务更复杂。',{ability:22,rel:-4})],
+ ['注意力模式',O('global','全局因果注意力',2,'可直接关注所有可见的前序位置，长序列压力高。',{ability:8,speed:-4}),O('sparse','局部 / 稀疏注意力',0,'少算部分位置关系；需验证跨段信息能否连上。',{ability:3,speed:9,eff:6})],
+ ['训练配置',O('pilot','短跑 · 适中序列',0,'先拿底座与反馈，训练上限较低。',{ability:6,rel:4}),O('long','长跑 · 长序列',6,'投入更多计算，前提是算力和显存能够跟上。',{ability:18,eff:-6})]],O('precision','混合精度与梯度累积',3,'在本局降低两点显存需求；真实收益依赖实现。')],
+ ['后训练','行为与评测','POST-TRAINING','SFT 用示范教模型怎么答；偏好优化利用回答比较，强化学习利用奖励。独立评测负责发现问题，本身不会修好模型。',7,[
+ ['行为优化',O('sft','SFT 示范微调',0,'学会指令与格式，不保证事实正确。',{ux:12}),O('pref','SFT → 直接偏好优化',4,'用回复比较调整行为，不需要本局的在线奖励循环。',{ux:20}),O('rl','SFT → 奖励强化学习',6,'用奖励调整任务行为；评测薄弱时，可能只学会讨好指标。',{ux:23,ability:5})],
+ ['安全修正',O('rules','基础拒答规则',0,'省预算，但边界场景覆盖有限。',{safe:8}),O('safety','安全样本 · 修正误拒漏拒',4,'用正常与高风险示例来区分何时回答、何时拒绝。',{safe:23})],
+ ['独立评测',O('spot','抽查常见任务',0,'适合快速验证，但无法有效识别长尾失效。',{test:5}),O('red','任务回归 · 红队评测',4,'覆盖正常任务、危险边界与失败案例；发现问题不等于修复。',{test:23})]],O('escalate','设计人工升级路径',3,'边界请求可安全转给人工，但流程多一步。',{safe:6,rel:6})],
+ ['Harness / 产品','上线与可靠性','PRODUCT LOOP','Harness 是模型外的运行时：组装上下文、校验工具请求、控制超时与权限，并把反馈送回下一轮迭代。',6,[
+ ['外部信息',O('chat','纯对话',0,'链路轻量，但模型没有实时的外部证据。',{speed:8,eff:6}),O('tool','检索与只读白名单工具',4,'可查证资料；模型提议调用，应用校验后执行。',{ux:19,speed:-9,eff:-7,rel:-3})],
+ ['上下文与成本',O('cache','精简上下文 · 缓存',0,'缩短等待与降低重复计算；需要防止缓存陈旧。',{speed:16,eff:18}),O('context','保留长上下文',3,'多保留证据，代价是推理更慢、更贵。',{ux:13,speed:-8,eff:-10})],
+ ['失败处理',O('direct','直连 · 报错即停',0,'省工程成本，工具失败直接暴露给用户。'),O('fallback','超时预算 · 降级',4,'失败时返回说明或走替代路径；不会盲目无限重试。',{rel:23,eff:-3})]],O('observe','上线脱敏监控与反馈',3,'将超时、工具失败、误拒与用户反馈送回下一版。',{rel:9})]
+];
+const missions=[['知识助手','重视回答能力、证据与可靠性。'],['轻量客服','重视响应速度、成本效率与安全。'],['复杂任务代理','必须配备只读工具、超时降级和独立任务回归，才能进入试点。']];
+let budgetTier=1;
+const fresh=()=>({budget:cashSeed[budgetTier],gpu:0,vram:0,ram:0,net:0,quality:0,coverage:0,test:5,ability:27,safe:39,rel:47,eff:68,speed:59,ux:42,flags:{}});
+const $=s=>document.querySelector(s); const clamp=(n,a=0,b=100)=>Math.max(a,Math.min(b,n));
+let state=fresh(), history=[], draft=stages.map(s=>({picks:s[5].map(()=>null),extra:false})), view=0, mission=0;
+const metricDefs=[['ability','底座能力'],['ux','任务体验'],['safe','安全措施'],['rel','可靠性'],['speed','响应速度'],['eff','成本效率'],['test','评测可信度']];
+const band=v=>v<48?'偏弱':v<68?'可用':v<84?'良好':'强项';
+const baseNotes=['训练容量只决定能跑什么；它不会直接提高模型分数。','先把许可、去重和评测隔离弄清，再看数据量。','模型结构与注意力是不同的轴，稠密和 MoE 都可以搭配全局或稀疏注意力。','后训练改善行为，但无法把缺失或错误的底座知识全部补回来。','产品分数看任务链路，不只看底座。训练显存与线上配置是两笔账。'];
+function priceLabel(i,c){return `+${yuan(c*unitCost[i]*[1,5,20][budgetTier])}（本幕基价 × ${(c/stages[i][4]).toFixed(2)}）`}
+function simulate(i, plan){
+ const s=stages[i], chosen=plan.picks.filter(Boolean), all=[...chosen,...(plan.extra?[s[6]]:[])];
+ const after={...state,flags:{...state.flags}}, f=after.flags, notes=[];
+ const add=(e)=>Object.entries(e).forEach(([k,v])=>after[k]+=v);
+ for(const o of all){f[o.id]=true;add(o.e)}
+ const incident=commissionEvent(i), event=incident.choices.find(x=>x.id===plan.event&&(!x.requires||f[x.requires]));
+ after.debts=[...(state.debts||[])];
+ if(event){if(event.id.startsWith('contract-'))f[event.id]=true;add(event.e);if(event.debt)after.debts.push(event.debt);notes.push(`${incident.title}：${event.name}。${event.desc}`)}
+ if(i===2&&after.debts.includes('训练恢复债')&&f.long){after.rel-=5;notes.push('首轮未处置的恢复告警延续到长跑，本局可靠性再下降。')}
+ if(i===3&&after.debts.includes('数据污染债')){after.test-=5;notes.push('数据阶段未清查的近重复让本轮评测可信度打折。')}
+ const cost=(s[4]+all.reduce((sum,o)=>sum+o.c,0)+(event?.cost||0))*unitCost[i]*[1,5,20][budgetTier];
+ const reserve=stages.slice(i+1).reduce((sum,s,j)=>sum+s[4]*unitCost[i+j+1]*[1,5,20][budgetTier],0);
+ const full=chosen.length===s[5].length;
+ const warn=(t,e)=>{notes.push(t);add(e)};
+ if(i===0&&f.cluster&&!f.fast) warn('多卡集群搭配普通互联：同步压力抵消一部分算力收益。',{gpu:-1});
+ if(i===1&&f.web&&after.ram<5)warn('主机内存不足 → 开放语料分批处理，本局少覆盖一部分来源。',{coverage:-5});
+ if(i===1&&f.trace&&after.ram>=5)warn('高内存配置让本局可做更完整的跨分片近重复检查。',{quality:4});
+ if(i===2){
+   const gpuNeed=4+(f.moe?1:0)+(f.long?3:0), memNeed=3+(f.moe?1:0)+(f.global?1:0)+(f.long?3:0);
+   const effectiveMem=after.vram+(f.precision?2:0);
+   notes.push(`跑批需求（游戏档位）：算力 ${gpuNeed} / ${after.gpu}，显存 ${memNeed} / ${effectiveMem}（含优化）。`);
+   if(after.gpu<gpuNeed)warn('算力槽不足 → 本局缩短跑批，结构或长跑的能力收益打折。',{ability:-12,rel:-4});
+   if(effectiveMem<memNeed)warn('显存不足 → 本局缩短训练序列，上下文收益下降。',{ability:-9,rel:-4});
+   if(f.moe&&after.net<6)warn('普通互联 → 专家通信拥塞 → MoE 能力与稳定性收益降低。',{ability:-12,rel:-8});
+   if(after.quality<55)warn('低质量语料 → 有效训练信号减少 → 底座能力折损。',{ability:-7,safe:-5});
+   else warn('精选或深度治理的语料 → 本局得到更清晰的训练信号。',{ability:7});
+   add({ability:Math.floor(after.coverage/3)});
+   if(f.long&&!f.checkpoint)warn('长跑缺少恢复策略 → 本局训练中断的代价提高。',{rel:-9});
+ }
+ if(i===3){
+   if(f.cases&&f.safety)warn('数据阶段留下的独立难例 → 更有针对性地修正常见误拒与漏拒。',{safe:7});
+   if(f.rl&&(!f.red||!f.trace))warn('奖励优化缺少强独立评测 → 指标投机未及时暴露，实际体验打折。',{test:-11,ux:-11});
+   if(after.quality<55)warn('后训练改善回答方式，但本局仍保留早期语料带来的事实性短板。',{ux:-6});
+   if(f.red&&f.trace)warn('数据隔离 + 回归评测 → 本局更有把握区分泛化与背题。',{test:10});
+ }
+ if(i===4){
+   if(f.tool&&f.fallback)warn('只读工具遇到超时 → 有降级方案，不必把整次请求判成失败。',{rel:7});
+   if(f.tool&&!f.fallback)warn('外部依赖 + 无降级 → 工具出错直接影响任务完成。',{rel:-17,ux:-9});
+   if(f.tool&&!f.red)warn('离线抽查没有覆盖够多的工具失败样式 → 上线可靠性打折。',{rel:-8});
+   if(f.context&&f.sparse&&!f.red)warn('稀疏注意力 + 长上下文未做跨段回归 → 长文任务表现打折。',{ux:-10,test:-4});
+   if(f.context&&f.global)warn('全局注意力 + 长上下文 → 本局线上响应和成本进一步承压。',{speed:-8,eff:-7});
+   if(f.moe)warn('训练时的专家结构延续到服务端：本局需要额外的路由与服务资源。',{eff:-9});
+   if(f.cache&&f.observe)warn('缓存配合监控 → 本局更容易发现过时回答并迭代。',{ux:5});
+   if(f.domain&&mission===0)warn('领域授权资料与知识助手目标匹配 → 专项回答体验更好。',{ux:8});
+ }
+ for(const [k] of metricDefs) after[k]=clamp(after[k]);
+ const bill=launchMath(history.slice(0,i).map(h=>h.cost).concat(cost),f,campaign.paid); after.budget=cashSeed[budgetTier]-bill.capex-bill.infra-bill.research;
+ return {after,chosen:event?[...all,{n:event.name}]:all,cost,reserve,full,notes,ok:full&&after.budget>=reserve};
+}
+function resources(){
+ const rows=[['剩余预算',state.budget,cashSeed[budgetTier],' USD'],['GPU 算力',state.gpu,10,'档'],['显存容量',state.vram,8,'档'],['主机内存',state.ram,6,'档'],['网络互联',state.net,8,'档']];
+ $('#resources').innerHTML=rows.map(([n,v,max,u],i)=>`<div class="resource"><div class="resource-head"><span>${n}</span><b>${i?'容量':`开局 · ${yuan(max)}`}</b></div><strong>${v|| (i?'待配置':0)} ${v||!i?u:''}</strong><div aria-hidden="true" class="bar ${i===0?'orange':i===2?'blue':''}"><i style="width:${100*v/max}%"></i></div></div>`).join('');
+}
+function metrics(after=state){
+ $('#metrics').innerHTML=metricDefs.map(([k,n])=>{const d=after[k]-state[k];return `<div class="metric ${k==='eff'?'cost':k==='rel'?'rel':''}"><span>${n}</span><div class="meter" aria-hidden="true"><i style="width:${after[k]}%"></i></div><em>${band(after[k])}</em>${d?`<small class="delta" aria-label="${d>0?'提高':'降低'}">${d>0?'↑':'↓'}</small>`:'<small></small>'}</div>`}).join('');
+}
+function renderPreview(){
+ const r=simulate(view,draft[view]);
+ renderIncident(r);
+ ledger(r);
+ const short=Math.max(0,r.reserve-r.after.budget);
+ $('#costNote').innerHTML=`<b>本回合非算力研发 ${yuan(r.cost)}</b> · 结算后 ${yuan(r.after.budget)}${r.reserve?` · 后续最低需 ${yuan(r.reserve)} 非算力研发费`:''}${short?`<br><strong class="warning">预算不足 ${yuan(short)}，请换一个方案。</strong>`:!r.full?`<br>已选 ${draft[view].picks.filter(Boolean).length} / ${stages[view][5].length} 个工程轴`:'<br>已配齐，可以结算。'}`;
+ $('#commitBtn').disabled=!r.ok;
+ metrics(r.full?r.after:state);
+ $('#impactList').innerHTML=[baseNotes[view],...(r.full?r.notes:[]),...(history.length&&view>0&&history[view-1]?.notes.length?[`上回合：${history[view-1].notes.at(-1)}`]:[])].map(n=>`<li>${n}</li>`).join('');
+}
+function render(){
+ const s=stages[view], h=history[view], over=history.length===5;
+ $('#turnLabel').textContent=over?'项目已结算':`回合 ${history.length+1} / 5`;
+ $('#reviewBtn').disabled=!over;
+ $('#stageList').innerHTML=stages.map((x,i)=>`<button class="stage-btn ${i===view?'active':''} ${i<history.length?'done':''}" data-stage="${i}" ${i>history.length?'disabled':''} ${i===view?'aria-current="step"':''}><span class="num">${i<history.length?'✓':i+1}</span><span><b>${x[0]}</b><small>${x[1]}</small></span></button>`).join('');
+ $('#stageList').querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{view=+b.dataset.stage;render();$('#stageTitle').focus()});
+ $('#stageEyebrow').textContent=`0${view+1} / ${s[2]}`;
+ $('#stageTitle').textContent=s[0];$('#stageBrief').textContent=s[3];
+ guideStage(view);
+ showCommission();
+ marketSetup();
+ $('#mission').innerHTML=history.length?`<span>产品任务</span><strong>${missions[mission][0]}</strong><small>${missions[mission][1]}</small>`:`<label for="missionSelect">产品任务</label><select id="missionSelect">${missions.map(([n],i)=>`<option value="${i}" ${mission===i?'selected':''}>${n}</option>`).join('')}</select><small>${missions[mission][1]}</small>`;
+ if($('#missionSelect')) $('#missionSelect').onchange=e=>{mission=+e.target.value;$('#mission small').textContent=missions[mission][1]};
+ const budget=budgets[budgetTier];
+ $('#budgetSetup').innerHTML=(history.length?`<span>研发预算 · 已锁定</span><strong>${budget.name} · ${yuan(cashSeed[budgetTier])}</strong>`:`<label for="budgetSelect">研发预算</label><select id="budgetSelect">${budgets.map((x,i)=>`<option value="${i}" ${i===budgetTier?'selected':''}>${x.name} · ${yuan(cashSeed[i])}</option>`).join('')}</select>`)+`<small>${budget.team} · 项目资金统一按美元结算</small><details class="budget-note" id="budgetNote"><summary>现实案例：${budget.org}</summary><p>${budget.anchor}</p><p>仅对照项目类型。情景预算不对应公司实际开支、融资或营收。</p><a href="${budget.url}" target="_blank" rel="noopener noreferrer">原始资料 ↗</a></details>`;
+ if($('#budgetSelect')) $('#budgetSelect').onchange=e=>{
+   if(history.length)return;
+   budgetTier=+e.target.value;
+   setBenchTier(budgetTier);
+   state=fresh();render();$('#budgetSelect').focus();$('#budgetNote').open=true;
+ };
+ const chapter=$('#lesson');
+ if(chapter.dataset.stage!==String(view)){
+   chapter.dataset.stage=view;chapter.open=false;
+   $('#lessonTitle').textContent=`本回合科普 · ${lessons[view].length} 组概念`;
+   $('#terms').innerHTML=lessons[view].map(([title,what,why])=>`<details class="term"><summary>${title}</summary><div><p>${what}</p><p><b>和本局的关系：</b>${why}</p></div></details>`).join('');
+ }
+ $('#axes').innerHTML=s[5].map(([axis,...choices],ai)=>`<fieldset class="axis"><legend>0${ai+1} · ${axis}</legend><div class="choices">${choices.map(o=>`<label class="choice"><input type="radio" name="axis-${ai}" ${draft[view].picks[ai]===o?'checked':''} ${h?'disabled':''} data-axis="${ai}" value="${o.id}"><span class="option"><strong>${o.n}</strong><span>${o.d}</span><b class="price">${o.c?`${priceLabel(view,o.c)}`:'基础方案'}</b></span></label>`).join('')}</div></fieldset>`).join('');
+ $('#axes').querySelectorAll('input').forEach(r=>r.onchange=()=>{const i=+r.dataset.axis;draft[view].picks[i]=s[5][i].find(o=>o.id===r.value);renderPreview()});
+ const a=s[6];$('#addon').innerHTML=`<label><input type="checkbox" id="addonCheck" ${draft[view].extra?'checked':''} ${h?'disabled':''}><span><strong>工程补丁 · ${a.n} <b class="price">${priceLabel(view,a.c)}</b></strong><small>${a.d}</small></span></label>`;
+ $('#addonCheck').onchange=e=>{draft[view].extra=e.target.checked;renderPreview()};
+ $('#commitBtn').textContent=h?(over?'打开上线成绩单':'返回当前回合'):view===4?'结算并查看上线成绩 →':'结算回合 →';
+ if(h){$('#costNote').innerHTML=`<b>回合已结算 · 研发 ${yuan(h.cost)}</b><br>可查看选项与当时影响，不会再次扣款。`;$('#commitBtn').disabled=false;metrics(h.after);$('#impactList').innerHTML=[baseNotes[view],...h.notes].map(n=>`<li>${n}</li>`).join('')}
+ else renderPreview();
+ $('#timeline').innerHTML=stages.map((x,i)=>`<div class="timeline-item ${i===view?'active':''} ${history[i]?'done':''}"><strong>0${i+1} · ${x[0]}</strong><small>${history[i]?.chosen.map(o=>o.n).join(' · ')??(i===history.length?'正在决策':'等待解锁')}</small></div>`).join('');
+ if(h){renderIncident(h);ledger(h)}resources();
+ if(window.syncAct)window.syncAct();
+}
+function renderIncident(r){
+ const p=draft[view], f=r.after.flags, event=commissionEvent(view);const panel=$('#eventPanel');const locked=!!history[view];
+ if(p.event&&!event.choices.some(x=>x.id===p.event&&(!x.requires||f[x.requires])))p.event=null;
+ panel.innerHTML=`<fieldset class="axis"><legend>现场演练 · ${event.title}</legend><p>${event.body}</p><label>处置策略 <select id="response" ${locked?'disabled':''}><option value="">不参加演练 · 无额外支出</option>${event.choices.map(x=>`<option value="${x.id}" ${x.requires&&!f[x.requires]?'disabled':''} ${p.event===x.id?'selected':''}>${x.name} · ${priceLabel(view,x.cost)}${x.requires?'（需检查点）':''}</option>`).join('')}</select></label><p>${event.choices.find(x=>x.id===p.event)?.desc||'本轮可只推进主项目。'}</p></fieldset>`;
+ panel.querySelector('select').onchange=e=>{p.event=e.target.value;renderPreview();$('#response').focus()};$('#debtList').innerHTML=(r.after.debts||[]).map(x=>`<li>${x}</li>`).join('')||'<li>暂无演练遗留项</li>';
+}
+function commit(){
+ if(history[view]){if(history.length===5)openReview();else{view=history.length;render();$('#stageTitle').focus()}return}
+ if(view!==history.length)return;
+ const result=simulate(view,draft[view]);if(!result.ok)return;
+ history.push(result);state=result.after;
+ if(history.length<5){view++;render();$('#stageTitle').focus();if(innerWidth<700)$('#stageTitle').scrollIntoView({block:'start'})}else{render();openReview()}
+}
+const report=$('#reportPage');
+const reportNames=['首周结果','调价实验','研发复盘','局间对比'];
+$('#reportNav').innerHTML=reportNames.map((n,i)=>`<button data-tab="${i}">${n}</button>`).join('');
+function reportTab(i){report.querySelectorAll('.sheet').forEach((p,k)=>p.hidden=k!==i);report.querySelectorAll('[data-tab]').forEach((b,k)=>b.setAttribute('aria-current',i===k?'page':'false'));window.scrollTo(0,0)}
+$('#reportNav').onclick=e=>{if(e.target.dataset.tab!==undefined)reportTab(+e.target.dataset.tab)};
+function openReview(){
+ if(history.length!==5||!report.hidden)return;
+ const weights=[['ability','ux','rel'],['speed','eff','safe'],['rel','safe','ux']][mission];
+ const fit=weights.reduce((v,k)=>v+state[k],0)/weights.length;
+ const missing=mission===2?[['tool','只读工具'],['fallback','超时降级'],['red','独立任务回归']].filter(([k])=>!state.flags[k]).map(x=>x[1]):[];
+ const result=missing.length?'暂停上线 · 缺少'+missing.join('、'):state.safe<58||state.rel<55||state.test<36?'暂停上线 · 先补验证':fit>=73?'可进入小范围试点':'可以内测 · 仍需打磨';
+ $('#scores').innerHTML=[[missions[mission][0],result],...metricDefs.map(([k,n])=>[n,band(state[k])]),['剩余预算',`${yuan(state.budget)}`]].map(([n,v])=>`<div class="score"><span>${n}</span><strong>${v}</strong></div>`).join('');
+ const f=state.flags;
+ $('#modelRefs').innerHTML=`<h3 id="modelRefsTitle">这条路线像哪些已发布模型？</h3><div class="ref-grid">${modelReferences(f).map(([name,axis,description,url])=>`<article><span>${axis}</span><h4>${name}</h4><p>${description}</p><a href="${url}" target="_blank" rel="noopener noreferrer">模型卡 / 技术报告 ↗</a></article>`).join('')}</div><p class="ref-note"><b>只比较设计，不比较能力。</b> 同路线不代表参数量、成绩、延迟或部署成本接近。${f.tool?'本局的检索和工具是 Harness 提供的，不是底座模型自带的。':''}若要比较实际表现，需用同一任务集、上下文和部署条件实测。</p>`;
+ const next=state.test<36?'下一局先做评测隔离与任务回归，别把离线表现当作已经验证。':state.safe<58?'下一局优先处理误拒、漏拒和高风险请求升级。':state.rel<58?'下一局优先加故障恢复和工具降级，而不只是换更大的底座。':mission===1&&state.speed<68?'下一局试试精简上下文或减少外部依赖。':'下一局只改变一个工程轴，看看分数和因果解释如何变化。';
+ $('#reviewText').innerHTML=`<h3>关键连锁反应</h3><ul>${history.flatMap((h,i)=>h.notes.filter(n=>!n.startsWith('跑批需求')).map(n=>`<li><b>${stages[i][0]}：</b>${n}</li>`)).join('')||'<li>你的轻量路线没有触发额外组合事件；主要收益来自更短的运行链路。</li>'}</ul><p><b>下一轮建议：</b>${next}</p>`;
+ $('#decisionLog').innerHTML='<b>本局决策链</b><ol>'+history.map((h,i)=>`<li>${stages[i][0]} · 研发 ${yuan(h.cost)}：${h.chosen.map(o=>o.n).join('、')}</li>`).join('')+'</ol>';
+ $('#modelRefs').querySelectorAll('article').forEach((el,i)=>{el.querySelector('p').prepend('相似点：');const note=document.createElement('p');note.textContent=i?'不同点：本局没有复现示范数据、奖励信号或独立评测。':'不同点：本局没有训练同规模的参数、语料或设备集群。';el.querySelector('a').before(note)});
+ compareRuns(result+'；'+targets[targetId][0]);publishWeek();report.hidden=false; $('#app').hidden=true; $('#outcome').replaceChildren($('#weekReport'),$('#copyWeek'),$('#copyStatus'));reportTab(0);$('#reviewTitle').focus();
+}
+$('#compareBtn').onclick=()=>{openReview();reportTab(3)};
+$('#commitBtn').onclick=commit;$('#reviewBtn').onclick=openReview;
+$('#resetBtn').onclick=()=>{if((history.length||draft.some(d=>d.extra||d.picks.some(Boolean)))&&!confirm('清空本局所有选择，重新开始？'))return;location.reload()};
+$('#closeModal').onclick=()=>{report.hidden=true;$('#app').hidden=false;$('#outcome').replaceChildren();$('#reviewBtn').focus()};render();
+</script>
+<script>
+// Page navigation is separate from the simulation: browsing never commits a turn.
+let positioning=true;
+const chapterNames=['项目定位','采购算力','数据治理','预训练','后训练','产品上线'];
+const node=(tag,id,html)=>{const el=document.createElement(tag);el.id=id;el.innerHTML=html;return el};
+const bar=node('nav','actBar','<div id="actTabs" aria-label="项目进度"></div><button class="btn" id="openSummary">项目总览</button>');$('.topbar').after(bar);
+const opening=node('section','opening','<small>第一幕 / 项目立项</small><h2 tabindex="-1">这次要做什么产品？</h2>');bar.after(opening);opening.append($('.mission-band'),$('#commission'),$('#primerBoard'));
+const start=node('button','startAct','下一幕：采购算力 →');start.className='btn primary';opening.append(start);
+const rail=node('aside','readerRail','<small>本幕手册</small><h3 id="readerTopic"></h3><button class="btn" id="openReader">展开科普 →</button><p id="readerHint"></p>');$('.layout').after(rail);
+const workbench=node('div','actBench','');opening.before(workbench);workbench.append(opening,$('.layout'),rail);
+const reader=node('dialog','reader','<div class="act-head"><h2 id="readerTitle">本幕科普</h2><button class="btn" autofocus>关闭</button></div><div id="readerContent"></div>');reader.setAttribute('aria-labelledby','readerTitle');document.body.append(reader);
+const summary=node('dialog','projectSummary','<div class="act-head"><h2 id="overviewTitle">项目总览</h2><button class="btn" autofocus>关闭</button></div><section id="projectNumbers"></section><div id="overviewTimeline"></div>');summary.setAttribute('aria-labelledby','overviewTitle');document.body.append(summary);
+for(const d of [reader,summary])d.querySelector('button').onclick=()=>d.close();
+const fieldNotes=[['哪些支出要留在预算里？','美元现金是唯一可支配资源。每幕先计基础研发费，再按所选方案的系数追加支出。硬件采购、卡时和服务成本单列。','先想谁来验收：客服看响应速度，知识助手看证据，任务代理还要在工具超时后能继续工作。厂商路线仅作参考；最终按你选的经营目标评估。'],['买卡不是只看单卡价格','先把每台服务器的价格乘节点数，再加互联、存储等配套。卡时则是卡数乘运行小时，描述使用量，不等于花费。','买断在采购日一次付现，利润里分期计折旧。短任务可能租用更划算；持续长跑则要看利用率和维护成本。'],['清洗也会丢掉有用信息','同一条公告出现十次，不能当作十条独立证据。但只改了截止日期的版本也不能当作无意义的重复。','先核对来源与版本，再做近重复检查。预留评测样本，避免训练时已见过答案却误以为模型学会了规律。'],['训练跑得动，不等于训练得值','显存不足时，堆算力不一定解决装不下的问题；专家并行时，慢互联又可能让卡闲等。','分别检查账本中的卡时、结算预览中的显存需求，再看额外长跑带来的能力收益是否值得。'],['测出来的问题不会自己修好','评测像体检，发现误拒不等于治好了误拒。修正要回到示范数据、偏好或可验证的任务反馈。','同时测应该回答与应该拒绝的请求。只奖励拒答，会让看似安全的助手对正常用户也没有帮助。'],['发布之后还有两份账','收入只来自成功交付的付费请求；免费体验、超时和闲置机器依然产生费用。','发布周服务收入可以高于当周服务费，但仍未收回前期研发。重新定价时同时观察请求数、利润和现金。']];
+function pageTo(index){positioning=index===0;if(!positioning)view=index-1;render();window.scrollTo(0,0);(positioning?opening.querySelector('h2'):$('#stageTitle')).focus({preventScroll:true})}
+start.onclick=()=>pageTo(1);
+window.syncAct=()=>{const i=positioning?0:view+1;document.body.dataset.positioning=String(positioning);opening.hidden=!positioning;$('.layout').hidden=positioning;$('#marketSetup').hidden=positioning||view!==0;if(!positioning&&view===0)$('#stageBrief').after($('#marketSetup'));$('#actTabs').innerHTML=chapterNames.map((name,k)=>`<button ${k===i?'aria-current="step"':''} ${k>history.length+1?'disabled':''} data-act="${k}">${k+1} · ${name}</button>`).join('');$('#actTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>pageTo(+b.dataset.act));$('#readerTopic').textContent=fieldNotes[i][0];$('#readerHint').textContent=fieldNotes[i][1];$('#turnLabel').textContent=`第 ${i+1} / 6 幕`;};
+$('#openReader').onclick=()=>{const i=positioning?0:view+1,[title,what,how]=fieldNotes[i];$('#readerTitle').textContent=`${chapterNames[i]} · 科普手册`;$('#readerContent').innerHTML=`<h3>${title}</h3><p>${what}</p><p>${how}</p>`;if(i){const g=$('#stageGuide').cloneNode(true),t=$('#terms').cloneNode(true);for(const el of [g,t]){el.removeAttribute('id');$('#readerContent').append(el)}}reader.showModal();reader.scrollTop=0};
+$('#openSummary').onclick=()=>{const last=history.at(-1),m=last&&launchMath(history.map(h=>h.cost),state.flags,campaign.paid);const remaining=m?cashSeed[budgetTier]-m.capex-m.infra-m.research:cashSeed[budgetTier];$('#projectNumbers').innerHTML=`<h3>${missions[mission][0]} · ${targets[targetId][0]} · ${routes[routeIndex][0]}参考</h3><p>已结算 ${history.length}/5 个工程回合 · 发布前现金 ${yuan(remaining)}</p><p>项目判断：${remaining<0?'采购与研发已超过启动资金，需要融资。':history.length===0?'尚未采购。先确认产品验收要求，再决定如何分配预算。':state.test<36?'现有评测证据较弱，扩大投入前宜补独立验证。':'已建立评测证据，继续检查任务适配与上线风险。'}</p><p>技术债：${state.debts?.join('、')||'暂无已记录项目'}。仅计入已结算选择。</p>`;$('#overviewTimeline').innerHTML=$('#timeline').innerHTML;summary.showModal();summary.scrollTop=0};
+window.syncAct();
+</script>
+<footer class="foot">MODEL FORGE / 教学沙盘 · 单局五回合 · 不上传数据</footer></body>
+</html>
+
+
+
